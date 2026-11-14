@@ -2,14 +2,11 @@
 //
 // PURPOSE: Contains the business logic for ticket-related API endpoints.
 //
-// CROSS-SERVICE NOTE:
-// The Ticket Service stores a userId (reportedBy) from the User Service.
-// At this stage, we trust the client to send a valid userId.
-// In the future, we will validate this by:
-//   1. Requiring a JWT token (which contains the userId)
-//   2. The API Gateway will verify the token and forward the userId
-//   3. The Ticket Service will use that trusted userId, not the client's input
-// This is the correct production pattern. For now, we document the limitation.
+// DAY 2 UPDATE — AUTHENTICATION INTEGRATED:
+// createTicket now uses req.user.id (from the verified JWT token) as reportedBy.
+// The client no longer sends reportedBy in the request body.
+// This is SECURE — a student cannot report a ticket as someone else.
+// The token tells us exactly who is making the request, and we trust that.
 
 const Ticket = require('../models/Ticket');
 const { validationResult } = require('express-validator');
@@ -17,10 +14,9 @@ const { validationResult } = require('express-validator');
 // ---------------------------------------------------------------
 // @desc    Create a new ticket (campus issue report)
 // @route   POST /api/tickets
-// @access  Public for now (will require student auth in future)
+// @access  Protected — must be logged in (student, staff, or admin)
 // ---------------------------------------------------------------
 const createTicket = async (req, res) => {
-  // Check for validation errors first
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({
@@ -30,7 +26,7 @@ const createTicket = async (req, res) => {
     });
   }
 
-  const { title, description, category, location, priority, reportedBy } = req.body;
+  const { title, description, category, location, priority } = req.body;
 
   try {
     const ticket = await Ticket.create({
@@ -38,8 +34,11 @@ const createTicket = async (req, res) => {
       description,
       category,
       location,
-      priority,   // optional — defaults to 'medium' if not provided
-      reportedBy, // MongoDB ObjectId of the user who reported this issue
+      priority,
+      // KEY CHANGE: reportedBy now comes from the verified JWT token (req.user.id)
+      // NOT from the request body. This prevents impersonation.
+      // req.user is set by the protect middleware after verifying the token.
+      reportedBy: req.user.id,
     });
 
     return res.status(201).json({

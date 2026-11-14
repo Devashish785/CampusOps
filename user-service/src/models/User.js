@@ -102,16 +102,18 @@ const userSchema = new mongoose.Schema(
 // This is middleware that runs BEFORE .save() is called.
 // If the password field was NOT modified (e.g. user only updated name),
 // we skip hashing to avoid rehashing an already-hashed password.
-userSchema.pre('save', async function (next) {
+// Using async pre-save hook WITHOUT calling next() manually.
+// In modern Mongoose (6+), when the hook is async, Mongoose automatically
+// handles the "next" call when the promise resolves. Calling next() manually
+// in an async hook causes "next is not a function" errors.
+userSchema.pre('save', async function () {
   if (!this.isModified('password')) {
-    return next(); // skip if password unchanged
+    return; // skip hashing if password field was not changed
   }
-  // bcrypt.genSalt(10) generates a random "salt" (extra randomness added to the hash)
-  // 10 is the "cost factor" — higher = more secure but slower. 10 is the standard.
+  // bcrypt.genSalt(10): generates a random "salt" with cost factor 10
   const salt = await bcrypt.genSalt(10);
-  // Hash the plain text password with the salt
+  // Replace plain-text password with the hashed version
   this.password = await bcrypt.hash(this.password, salt);
-  next(); // continue saving
 });
 
 // ---------------------------------------------------------------
