@@ -16,7 +16,7 @@
 
 const express = require('express');
 const { body } = require('express-validator');
-const { registerUser, loginUser, getAllUsers, getUserById } = require('../controllers/userController');
+const { registerUser, loginUser, getAllUsers, getUserById, getStaffMembers } = require('../controllers/userController');
 const { protect } = require('../middleware/auth');
 
 const router = express.Router();
@@ -73,6 +73,9 @@ router.post('/login', loginValidation, loginUser);
 
 // GET /api/users — now requires authentication
 router.get('/', protect, getAllUsers);
+
+// GET /api/users/staff — get staff & admins (must be before /:id)
+router.get('/staff', protect, getStaffMembers);
 
 // GET /api/users/:id — now requires authentication
 router.get('/:id', protect, getUserById);

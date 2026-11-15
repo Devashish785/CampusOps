@@ -22,6 +22,9 @@ const {
   getAllTickets,
   getTicketById,
   updateTicketStatus,
+  getMyTickets,
+  assignTicket,
+  getTicketStats,
 } = require('../controllers/ticketController');
 const { protect, authorize } = require('../middleware/auth');
 
@@ -60,22 +63,32 @@ const createTicketValidation = [
 ];
 
 // ---------------------------------------------------------------
-// PUBLIC ROUTES
+// PUBLIC / GENERAL ROUTES
 // ---------------------------------------------------------------
-// Anyone can view tickets — no login required
+// GET /api/tickets — view tickets (supports ?status= &category= &priority=)
 router.get('/', getAllTickets);
+
+// GET /api/tickets/my — tickets reported by logged-in user (MUST be before /:id)
+router.get('/my', protect, getMyTickets);
+
+// GET /api/tickets/stats — summary metrics for dashboard (MUST be before /:id)
+router.get('/stats', protect, getTicketStats);
+
+// GET /api/tickets/:id — view a specific ticket
 router.get('/:id', getTicketById);
 
 // ---------------------------------------------------------------
-// PROTECTED ROUTES — login required
+// PROTECTED ACTION ROUTES — login required
 // ---------------------------------------------------------------
 // POST /api/tickets — must be logged in to create a ticket
 // Middleware chain: protect → createTicketValidation → createTicket
 router.post('/', protect, createTicketValidation, createTicket);
 
 // PATCH /api/tickets/:id/status — only staff or admin can change ticket status
-// A student should NOT be able to mark their own ticket as "resolved"
 // protect runs first (checks login) → authorize checks role → controller runs
 router.patch('/:id/status', protect, authorize('admin', 'staff'), updateTicketStatus);
+
+// PATCH /api/tickets/:id/assign — assign ticket to a staff member
+router.patch('/:id/assign', protect, authorize('admin', 'staff'), assignTicket);
 
 module.exports = router;

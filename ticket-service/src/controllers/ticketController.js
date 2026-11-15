@@ -181,4 +181,128 @@ const updateTicketStatus = async (req, res) => {
   }
 };
 
-module.exports = { createTicket, getAllTickets, getTicketById, updateTicketStatus };
+// ---------------------------------------------------------------
+// @desc    Get tickets reported by currently logged-in user
+// @route   GET /api/tickets/my
+// @access  Protected
+// ---------------------------------------------------------------
+const getMyTickets = async (req, res) => {
+  try {
+    const tickets = await Ticket.find({ reportedBy: req.user.id }).sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      success: true,
+      count: tickets.length,
+      data: tickets,
+    });
+  } catch (error) {
+    console.error('[getMyTickets] Error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error while fetching your tickets',
+    });
+  }
+};
+
+// ---------------------------------------------------------------
+// @desc    Assign ticket to staff / admin member
+// @route   PATCH /api/tickets/:id/assign
+// @access  Protected (admin, staff)
+// ---------------------------------------------------------------
+const assignTicket = async (req, res) => {
+  const { assignedTo } = req.body;
+
+  if (!assignedTo) {
+    return res.status(400).json({
+      success: false,
+      message: 'assignedTo user ID is required',
+    });
+  }
+
+  try {
+    const ticket = await Ticket.findByIdAndUpdate(
+      req.params.id,
+      { assignedTo },
+      { new: true, runValidators: true }
+    );
+
+    if (!ticket) {
+      return res.status(404).json({
+        success: false,
+        message: 'Ticket not found',
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Ticket assigned successfully',
+      data: ticket,
+    });
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid ID format',
+      });
+    }
+    console.error('[assignTicket] Error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error while assigning ticket',
+    });
+  }
+};
+
+// ---------------------------------------------------------------
+// @desc    Get dashboard metrics / ticket stats
+// @route   GET /api/tickets/stats
+// @access  Protected
+// ---------------------------------------------------------------
+const getTicketStats = async (req, res) => {
+  try {
+    const total = await Ticket.countDocuments();
+    const open = await Ticket.countDocuments({ status: 'open' });
+    const inProgress = await Ticket.countDocuments({ status: 'in_progress' });
+    const resolved = await Ticket.countDocuments({ status: 'resolved' });
+    const closed = await Ticket.countDocuments({ status: 'closed' });
+
+    // Category breakdown
+    const categoryStats = await Ticket.aggregate([
+      { $group: { _id: '$category', count: { $sum: 1 } } },
+    ]);
+
+    // Priority breakdown
+    const priorityStats = await Ticket.aggregate([
+      { $group: { _id: '$priority', count: { $sum: 1 } } },
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        total,
+        open,
+        inProgress,
+        resolved,
+        closed,
+        byCategory: categoryStats,
+        byPriority: priorityStats,
+      },
+    });
+  } catch (error) {
+    console.error('[getTicketStats] Error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error calculating ticket stats',
+    });
+  }
+};
+
+module.exports = {
+  createTicket,
+  getAllTickets,
+  getTicketById,
+  updateTicketStatus,
+  getMyTickets,
+  assignTicket,
+  getTicketStats,
+};

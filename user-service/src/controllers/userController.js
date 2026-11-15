@@ -259,4 +259,30 @@ const getUserById = async (req, res) => {
   }
 };
 
-module.exports = { registerUser, loginUser, getAllUsers, getUserById };
+// ---------------------------------------------------------------
+// @desc    Get all staff & admin users (for assignment dropdown)
+// @route   GET /api/users/staff
+// @access  Protected
+// ---------------------------------------------------------------
+const getStaffMembers = async (req, res) => {
+  try {
+    const staff = await User.find({
+      role: { $in: ['staff', 'admin'] },
+      isActive: true,
+    }).select('name email role');
+
+    return res.status(200).json({
+      success: true,
+      count: staff.length,
+      data: staff,
+    });
+  } catch (error) {
+    console.error('[getStaffMembers] Error:', error.message);
+    return res.status(500).json({
+      success: false,
+      message: 'Server error while fetching staff',
+    });
+  }
+};
+
+module.exports = { registerUser, loginUser, getAllUsers, getUserById, getStaffMembers };
