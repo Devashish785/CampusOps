@@ -1,18 +1,10 @@
-// config/db.js — User Service
-//
 // PURPOSE: This file is responsible for ONE thing only:
 // connecting our User Service to the MongoDB database.
-//
+
 // WHY SEPARATE FILE?
 // Instead of writing the database connection code in server.js,
-// we isolate it here. If we ever change databases or connection
-// settings, we only touch this file.
-//
-// HOW IT WORKS:
-// Mongoose is an ODM (Object Data Modeling) library.
-// It acts as a bridge between our JavaScript code and MongoDB.
-// Without Mongoose, we would write raw MongoDB queries.
-// With Mongoose, we write JavaScript objects and it handles the translation.
+// we isolate it here. If we ever change databases or connection settings, we only touch this file.
+
 
 const mongoose = require('mongoose');
 

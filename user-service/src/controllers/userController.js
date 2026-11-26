@@ -1,22 +1,12 @@
-// controllers/userController.js — User Service
-//
 // PURPOSE: Contains the actual logic for each API endpoint.
-//
-// WHAT IS A CONTROLLER?
-// Think of it like a cashier at a counter.
-// - The ROUTE is the counter sign ("User Registration Here")
-// - The CONTROLLER is the cashier who actually processes your request
-//
-// WHY SEPARATE CONTROLLERS FROM ROUTES?
-// Routes just say "when this URL is hit, call this function."
+
 // Controllers contain the business logic.
-// This separation makes the code easier to read, test, and maintain.
-//
-// WHAT IS req AND res?
-// req (request)  → everything the client sent (body data, URL params, headers)
-// res (response) → what we send back to the client (JSON data, status codes)
-//
-// HTTP STATUS CODES used here:
+
+
+// req (request)  → everything the client sent
+// res (response) → what we send back to the client
+
+// HTTP STATUS CODES:
 // 200 OK           → success, data returned
 // 201 Created      → success, new resource was created
 // 400 Bad Request  → client sent invalid data
@@ -45,23 +35,18 @@ const { validationResult } = require('express-validator');
 const generateToken = (user) => {
   return jwt.sign(
     {
-      id: user._id,       // MongoDB ObjectId — identifies the user
+      id: user._id,       
       role: user.role,    // 'student' | 'staff' | 'admin' — used for authorization
-      name: user.name,    // convenient to have in the token for display
+      name: user.name,   
     },
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
   );
 };
 
-// ---------------------------------------------------------------
-// @desc    Register a new user
-// @route   POST /api/users/register
-// @access  Public (no authentication needed — it's a signup endpoint)
-// ---------------------------------------------------------------
+// -----------Controller for Creating NEW User-----------------
 const registerUser = async (req, res) => {
   // Step 1: Check if there are any validation errors from express-validator
-  // (These rules are defined in the route file and run before this controller)
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({
@@ -71,13 +56,11 @@ const registerUser = async (req, res) => {
     });
   }
 
-  // Step 2: Destructure the fields from req.body
-  // req.body contains the JSON data the client sent in the request body
+  // Step 2: req.body contains the JSON data the client sent in the request body
   const { name, email, password, role } = req.body;
 
   try {
     // Step 3: Check if a user with this email already exists
-    // We check BEFORE creating to give a clear error message
     const existingUser = await User.findOne({ email });
     if (existingUser) {
       return res.status(409).json({
@@ -86,13 +69,10 @@ const registerUser = async (req, res) => {
       });
     }
 
-    // Step 4: Create the new user document
-    // Note: We pass the plain text password here.
-    // The pre-save hook in User.js automatically hashes it before storing.
+    // Step 4: Creating the new user
     const user = await User.create({ name, email, password, role });
 
     // Step 5: Generate a JWT token for the newly registered user
-    // We issue a token immediately so they don't have to log in separately after registering
     const token = generateToken(user);
 
     const userResponse = user.toObject();
@@ -113,12 +93,9 @@ const registerUser = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Login user — verify credentials and return JWT
-// @route   POST /api/users/login
-// @access  Public (everyone needs to be able to log in)
-// ---------------------------------------------------------------
-//
+
+// -----------Controller for Login user — verify credentials and return JWT-----------------
+
 // HOW LOGIN WORKS STEP BY STEP:
 // 1. Client sends { email, password } in the request body
 // 2. We find the user by email in the database
@@ -148,9 +125,6 @@ const loginUser = async (req, res) => {
 
   try {
     // Find the user by email
-    // .select('+password') is required because we set select:false on the
-    // password field in the schema — it's excluded by default for safety.
-    // We explicitly include it HERE because we need it to verify the password.
     const user = await User.findOne({ email }).select('+password');
 
     if (!user || !user.isActive) {
@@ -161,7 +135,6 @@ const loginUser = async (req, res) => {
     }
 
     // Compare the plain-text password with the stored hash
-    // user.comparePassword() is the custom method we defined in User.js
     const isMatch = await user.comparePassword(password);
 
     if (!isMatch) {
@@ -194,16 +167,12 @@ const loginUser = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Get all users (safe — no passwords returned)
-// @route   GET /api/users
-// @access  Public for now (will require admin auth in future)
-// ---------------------------------------------------------------
+
+// -----------Controller for, getting all users-----------------------
 const getAllUsers = async (req, res) => {
   try {
-    // .select('-password') explicitly excludes the password field from results
+    // .select('-password') excludes the password from result
     // The '-' prefix means "exclude this field"
-    // Even though select:false is set in the schema, being explicit is good practice
     const users = await User.find({ isActive: true }).select('-password');
 
     return res.status(200).json({
@@ -220,15 +189,9 @@ const getAllUsers = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Get a single user by their MongoDB ID
-// @route   GET /api/users/:id
-// @access  Public for now
-// ---------------------------------------------------------------
+// -------------------Controller for getting a single user by ID-----------------------
 const getUserById = async (req, res) => {
   try {
-    // req.params.id → the :id part of the URL
-    // Example: GET /api/users/64f3a2b1c8e4d → id = "64f3a2b1c8e4d"
     const user = await User.findById(req.params.id).select('-password');
 
     if (!user || !user.isActive) {
@@ -243,8 +206,7 @@ const getUserById = async (req, res) => {
       data: user,
     });
   } catch (error) {
-    // If the ID format is invalid (not a valid MongoDB ObjectId), Mongoose throws
-    // a CastError. We catch that specifically to give a better error message.
+    // If the ID format is invalid
     if (error.name === 'CastError') {
       return res.status(400).json({
         success: false,
@@ -259,11 +221,7 @@ const getUserById = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Get all staff & admin users (for assignment dropdown)
-// @route   GET /api/users/staff
-// @access  Protected
-// ---------------------------------------------------------------
+// -------------------Controller for getting all staff members (staff + admin)-----------------------
 const getStaffMembers = async (req, res) => {
   try {
     const staff = await User.find({

@@ -1,4 +1,8 @@
-// src/components/AuthModal.jsx — Login and Registration Modal
+// user signin/Register button pe click kre ga to sabse pahle yahi open hoga
+//---------------------------------------------------------
+// ========== Login and Registration Modal =============
+//---------------------------------------------------------
+
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { X, Lock, Mail, User, ShieldCheck, Zap, AlertCircle, CheckCircle2 } from 'lucide-react';
@@ -16,6 +20,8 @@ export default function AuthModal({ isOpen, onClose }) {
 
   if (!isOpen) return null;
 
+  // ye handleSubmit function login ya register ke liye call hoga
+  // ye function form submit hone pe call hoga
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -24,6 +30,7 @@ export default function AuthModal({ isOpen, onClose }) {
 
     try {
       if (isRegister) {
+        // Calls the register function from AuthContext
         await register({ name, email, password, role });
         setSuccess('Registration successful! Welcome to CampusOps.');
       } else {
@@ -51,6 +58,8 @@ export default function AuthModal({ isOpen, onClose }) {
     setError('');
   };
 
+
+  // designing logic 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs animate-in fade-in duration-200">
       <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden">

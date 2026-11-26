@@ -1,18 +1,7 @@
-// routes/userRoutes.js — User Service
-//
-// UPDATED FOR DAY 2: Added login route + protected routes
-//
-// ROUTE ACCESS LEVELS:
-// Public  → Anyone can call (no token needed): register, login
-// Protected → Must send a valid JWT token: get users, get user by id
-// Admin-only → Must be logged in AND have role='admin': (coming later)
-//
-// HOW MIDDLEWARE CHAIN WORKS IN EXPRESS:
 // router.get('/path', middleware1, middleware2, controllerFn)
 // Express runs them LEFT TO RIGHT.
 // If middleware1 calls next() → middleware2 runs → then controllerFn.
 // If middleware1 sends a response (e.g. 401) → chain STOPS, controller never runs.
-// This is exactly how protect middleware blocks unauthenticated requests.
 
 const express = require('express');
 const { body } = require('express-validator');
@@ -21,9 +10,8 @@ const { protect } = require('../middleware/auth');
 
 const router = express.Router();
 
-// ---------------------------------------------------------------
-// Validation rules
-// ---------------------------------------------------------------
+
+//--------------Validation Middleware-------------------------
 const registerValidation = [
   body('name')
     .trim()
@@ -55,14 +43,10 @@ const loginValidation = [
     .notEmpty().withMessage('Password is required'),
 ];
 
-// ---------------------------------------------------------------
-// PUBLIC ROUTES — no token required
-// ---------------------------------------------------------------
-// POST /api/users/register
+// ----API for register--------
 router.post('/register', registerValidation, registerUser);
 
-// POST /api/users/login
-// New route: validates credentials, returns JWT token
+// ----API for login--------
 router.post('/login', loginValidation, loginUser);
 
 // ---------------------------------------------------------------
@@ -71,13 +55,13 @@ router.post('/login', loginValidation, loginUser);
 // protect middleware runs first → if token invalid, returns 401
 // if token valid → sets req.user → getAllUsers controller runs
 
-// GET /api/users — now requires authentication
+//----------------API for getting all users------------
 router.get('/', protect, getAllUsers);
 
-// GET /api/users/staff — get staff & admins (must be before /:id)
+//----------------API for getting all staff members------------
 router.get('/staff', protect, getStaffMembers);
 
-// GET /api/users/:id — now requires authentication
+//---------------API for getting a single user by ID------------
 router.get('/:id', protect, getUserById);
 
 module.exports = router;

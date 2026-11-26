@@ -1,11 +1,9 @@
-// src/services/api.js — CampusOps API Client
-//
 // PURPOSE: Centralises all HTTP communication with our microservices:
 // - User Service:   http://localhost:5001/api/users
 // - Ticket Service: http://localhost:5002/api/tickets
 
-const USER_API_BASE = 'http://localhost:5001/api/users';
-const TICKET_API_BASE = 'http://localhost:5002/api/tickets';
+const USER_API_BASE = import.meta.env.VITE_USER_API_BASE || 'http://localhost:5001/api/users';
+const TICKET_API_BASE = import.meta.env.VITE_TICKET_API_BASE || 'http://localhost:5002/api/tickets';
 
 // Helper to get stored auth token
 const getToken = () => localStorage.getItem('campusops_token');
@@ -33,6 +31,7 @@ async function request(url, options = {}) {
   return data;
 }
 
+// User Services
 // ==========================================
 // USER SERVICE ENDPOINTS (Port 5001)
 // ==========================================
@@ -59,6 +58,8 @@ export async function getStaffMembers() {
   return request(`${USER_API_BASE}/staff`);
 }
 
+
+// Ticket Services
 // ==========================================
 // TICKET SERVICE ENDPOINTS (Port 5002)
 // ==========================================

@@ -1,21 +1,10 @@
-// controllers/ticketController.js — Ticket Service
-//
 // PURPOSE: Contains the business logic for ticket-related API endpoints.
-//
-// DAY 2 UPDATE — AUTHENTICATION INTEGRATED:
-// createTicket now uses req.user.id (from the verified JWT token) as reportedBy.
-// The client no longer sends reportedBy in the request body.
-// This is SECURE — a student cannot report a ticket as someone else.
-// The token tells us exactly who is making the request, and we trust that.
 
 const Ticket = require('../models/Ticket');
 const { validationResult } = require('express-validator');
 
-// ---------------------------------------------------------------
-// @desc    Create a new ticket (campus issue report)
-// @route   POST /api/tickets
-// @access  Protected — must be logged in (student, staff, or admin)
-// ---------------------------------------------------------------
+
+// -----------Controller for Creating NEW Ticket-----------------
 const createTicket = async (req, res) => {
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
@@ -26,6 +15,7 @@ const createTicket = async (req, res) => {
     });
   }
 
+  // req.body contains the JSON data the client sent in the request body
   const { title, description, category, location, priority } = req.body;
 
   try {
@@ -35,9 +25,6 @@ const createTicket = async (req, res) => {
       category,
       location,
       priority,
-      // KEY CHANGE: reportedBy now comes from the verified JWT token (req.user.id)
-      // NOT from the request body. This prevents impersonation.
-      // req.user is set by the protect middleware after verifying the token.
       reportedBy: req.user.id,
     });
 
@@ -55,17 +42,10 @@ const createTicket = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Get all tickets with optional status/category filter
-// @route   GET /api/tickets
-// @access  Public for now
-// ---------------------------------------------------------------
+
+// -----------Controller for Fetching ALL Tickets-----------------
 const getAllTickets = async (req, res) => {
   try {
-    // Build a dynamic query object from URL query parameters
-    // Example: GET /api/tickets?status=open&category=classroom
-    // req.query.status → 'open'
-    // req.query.category → 'classroom'
     const query = {};
     if (req.query.status) query.status = req.query.status;
     if (req.query.category) query.category = req.query.category;
@@ -88,11 +68,8 @@ const getAllTickets = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Get a single ticket by ID
-// @route   GET /api/tickets/:id
-// @access  Public for now
-// ---------------------------------------------------------------
+
+// -----------Controller for Fetching Ticket by ID-----------------
 const getTicketById = async (req, res) => {
   try {
     const ticket = await Ticket.findById(req.params.id);
@@ -123,11 +100,7 @@ const getTicketById = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Update ticket status (e.g. open → in_progress → resolved)
-// @route   PATCH /api/tickets/:id/status
-// @access  Public for now (will require admin/staff auth)
-// ---------------------------------------------------------------
+
 const updateTicketStatus = async (req, res) => {
   const { status } = req.body;
 
@@ -181,11 +154,7 @@ const updateTicketStatus = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Get tickets reported by currently logged-in user
-// @route   GET /api/tickets/my
-// @access  Protected
-// ---------------------------------------------------------------
+
 const getMyTickets = async (req, res) => {
   try {
     const tickets = await Ticket.find({ reportedBy: req.user.id }).sort({ createdAt: -1 });
@@ -204,11 +173,7 @@ const getMyTickets = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Assign ticket to staff / admin member
-// @route   PATCH /api/tickets/:id/assign
-// @access  Protected (admin, staff)
-// ---------------------------------------------------------------
+
 const assignTicket = async (req, res) => {
   const { assignedTo } = req.body;
 
@@ -253,11 +218,7 @@ const assignTicket = async (req, res) => {
   }
 };
 
-// ---------------------------------------------------------------
-// @desc    Get dashboard metrics / ticket stats
-// @route   GET /api/tickets/stats
-// @access  Protected
-// ---------------------------------------------------------------
+
 const getTicketStats = async (req, res) => {
   try {
     const total = await Ticket.countDocuments();

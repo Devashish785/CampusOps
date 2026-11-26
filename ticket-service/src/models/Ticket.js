@@ -1,31 +1,20 @@
-// models/Ticket.js — Ticket Service
-//
 // PURPOSE: Defines the structure of a Ticket document in MongoDB.
-//
-// WHAT IS A TICKET?
-// In CampusOps, a "ticket" is a campus issue report submitted by a student.
-// Example: "The projector in Room 101 is broken" is a ticket.
-//
-// RELATIONSHIP BETWEEN USER AND TICKET:
-// A ticket has a "reportedBy" field that stores the MongoDB ObjectId of the
-// user who created it. This is called a "reference" or "foreign key" (like SQL).
-//
-// IMPORTANT NOTE ON CROSS-SERVICE REFERENCES:
+// a "ticket" is a campus issue report submitted by a student.
+
+
 // In a microservices architecture, the Ticket Service and User Service are
 // separate applications. The Ticket Service stores the USER'S ID but does NOT
 // have access to the User model/collection directly.
 // To get user details for a ticket, the Ticket Service would need to:
-//   Option A: Call the User Service's API (HTTP request between services)
-//   Option B: Store a copy of relevant user fields in the ticket (denormalization)
+//   Option A: Call the User Service's API
+//   Option B: Store a copy of relevant user fields in the ticket
 // For our current stage, we store the userId as a string reference.
-// We will explain this trade-off to the teacher during the demo.
 
 const mongoose = require('mongoose');
 
 const ticketSchema = new mongoose.Schema(
   {
-    // ---- title ----
-    // Short summary of the issue (like an email subject line)
+    // ---- title(Short summary of the issue) ----
     title: {
       type: String,
       required: [true, 'Ticket title is required'],
@@ -34,8 +23,7 @@ const ticketSchema = new mongoose.Schema(
       maxlength: [100, 'Title cannot exceed 100 characters'],
     },
 
-    // ---- description ----
-    // Detailed explanation of the problem
+    // ---- description(Detailed explanation of the problem) ----
     description: {
       type: String,
       required: [true, 'Description is required'],
@@ -68,7 +56,6 @@ const ticketSchema = new mongoose.Schema(
     },
 
     // ---- location ----
-    // Where on campus is the issue?
     location: {
       type: String,
       required: [true, 'Location is required'],
@@ -76,10 +63,9 @@ const ticketSchema = new mongoose.Schema(
       maxlength: [100, 'Location cannot exceed 100 characters'],
     },
 
-    // ---- priority ----
-    // How urgent is this issue?
-    // default is 'medium' — a sensible middle ground
+    // ---- priority(How urgent is this issue) ----
     priority: {
+      // default is 'medium'
       type: String,
       enum: {
         values: ['low', 'medium', 'high', 'urgent'],
@@ -89,11 +75,6 @@ const ticketSchema = new mongoose.Schema(
     },
 
     // ---- status ----
-    // Tracks the lifecycle of a ticket from open to resolved.
-    // 'open'        → newly submitted, not yet reviewed
-    // 'in_progress' → someone is working on it
-    // 'resolved'    → issue has been fixed
-    // 'closed'      → ticket closed (may be invalid or duplicate)
     status: {
       type: String,
       enum: {
@@ -104,12 +85,6 @@ const ticketSchema = new mongoose.Schema(
     },
 
     // ---- reportedBy ----
-    // Stores the MongoDB ObjectId of the user who created this ticket.
-    // type: mongoose.Schema.Types.ObjectId → stores a MongoDB ID (24-char hex string)
-    // ref: 'User' → tells Mongoose this ID refers to the User model
-    //              (used with .populate() if both models are in the same service,
-    //               or handled via API call in a true microservices setup)
-    // required: true → every ticket must have an author
     reportedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -117,17 +92,14 @@ const ticketSchema = new mongoose.Schema(
     },
 
     // ---- assignedTo ----
-    // Optional: Which staff/admin is handling this ticket?
-    // null by default — not assigned when first created
     assignedTo: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
-      default: null,
+      default: null, // not assigned when first created
     },
 
     // ---- resolvedAt ----
     // Records the exact timestamp when the ticket was marked as resolved.
-    // Useful for calculating average resolution time in analytics.
     resolvedAt: {
       type: Date,
       default: null,
@@ -138,12 +110,7 @@ const ticketSchema = new mongoose.Schema(
   }
 );
 
-// ---------------------------------------------------------------
-// INDEX: Speed up frequent queries
-// ---------------------------------------------------------------
-// When students check "my tickets" or admins filter by status,
-// MongoDB scans all documents. An index makes this much faster.
-// Think of it like a book's index — jump directly to the right page.
+
 ticketSchema.index({ status: 1 });         // filter tickets by status fast
 ticketSchema.index({ reportedBy: 1 });     // get all tickets by a user fast
 ticketSchema.index({ category: 1 });       // filter by category fast

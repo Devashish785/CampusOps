@@ -1,5 +1,3 @@
-// src/context/AuthContext.jsx — Authentication State
-//
 // PURPOSE: Provides global access to current user and auth actions.
 // Stores JWT in localStorage and maintains active user session across page refreshes.
 
@@ -13,7 +11,7 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore session from localStorage on initial load
+  // Referesh karne pe user login hi rahe
   useEffect(() => {
     try {
       const storedToken = localStorage.getItem('campusops_token');
@@ -43,6 +41,7 @@ export function AuthProvider({ children }) {
     return res;
   };
 
+  // register() calls apiRegister(...) from api.js
   const register = async (userData) => {
     const res = await apiRegister(userData);
     if (res.success && res.token) {
@@ -67,10 +66,10 @@ export function AuthProvider({ children }) {
         user,
         token,
         loading,
-        isAuthenticated: !!token,
-        isAdmin: user?.role === 'admin',
-        isStaff: user?.role === 'staff' || user?.role === 'admin',
-        isStudent: user?.role === 'student',
+        isAuthenticated: !!token, // True if user is logged in
+        isAdmin: user?.role === 'admin', // True if user is admin
+        isStaff: user?.role === 'staff' || user?.role === 'admin', // True if user is staff or admin
+        isStudent: user?.role === 'student', // True if user is student
         login,
         register,
         logout,

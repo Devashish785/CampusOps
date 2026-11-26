@@ -1,8 +1,5 @@
-// middleware/auth.js — User Service
-//
 // PURPOSE: This middleware PROTECTS routes.
-// It runs before controller functions on routes that require authentication.
-//
+// It runs before controller functions
 // HOW JWT AUTHENTICATION WORKS (the full picture):
 // ─────────────────────────────────────────────────
 // STEP 1 — Login:
@@ -35,6 +32,8 @@
 // If they match → token is genuine and unmodified → we trust the payload.
 // If they don't match → token was tampered with → reject it.
 
+
+
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
@@ -66,7 +65,6 @@ const protect = async (req, res, next) => {
     // jwt.verify() does TWO things:
     // 1. Checks the signature is valid (token wasn't tampered with)
     // 2. Checks the token hasn't expired
-    // Returns the decoded payload if both pass
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     // decoded looks like: { id: '64f3...', role: 'student', iat: ..., exp: ... }
     // iat = issued at (Unix timestamp), exp = expiry (Unix timestamp)
@@ -133,7 +131,7 @@ const authorize = (...roles) => {
 };
 
 // HTTP 401 vs 403 — important distinction:
-// 401 Unauthorized → "I don't know who you are" (no token or bad token)
-// 403 Forbidden    → "I know who you are, but you don't have permission"
+// 401 Unauthorized → I don't know who you are
+// 403 Forbidden    → I know who you are, but you don't have permission
 
 module.exports = { protect, authorize };

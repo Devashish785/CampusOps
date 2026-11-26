@@ -63,8 +63,6 @@ app.get('/health', (req, res) => {
 // ---- Step 5: Mount routes ----
 // app.use('/api/users', userRoutes) means:
 // Any request starting with /api/users is handled by userRoutes.
-// Inside userRoutes, the paths are RELATIVE to /api/users.
-// So router.post('/register') becomes POST /api/users/register
 app.use('/api/users', userRoutes);
 
 // ---- Step 6: Global 404 handler ----
