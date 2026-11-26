@@ -1,4 +1,4 @@
-# 🎓 CampusOps — Campus Facilities Issue Tracking & Management System
+# CampusOps — Campus Facilities Issue Tracking & Management System
 
 > **B.Tech 5th Semester Full Stack Development (FSD) Project**  
 > A production-grade, microservices-based web application enabling students, staff, and campus administrators to report, assign, track, and resolve facility issues in real time.
