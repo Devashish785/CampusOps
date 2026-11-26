@@ -5,7 +5,7 @@
 
 ---
 
-## 🏛️ System Architecture
+## System Architecture
 
 CampusOps is built using an event-ready **Microservices Architecture**:
 
@@ -37,7 +37,7 @@ CampusOps is built using an event-ready **Microservices Architecture**:
 
 ---
 
-## 🚀 Key Features
+## Key Features
 
 1. **Role-Based Access Control (RBAC):**
    - **Student:** Report campus issues, track personal ticket status in real-time, view resolution remarks.
@@ -53,7 +53,7 @@ CampusOps is built using an event-ready **Microservices Architecture**:
 
 ---
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Layer | Technologies Used |
 |---|---|
@@ -65,7 +65,7 @@ CampusOps is built using an event-ready **Microservices Architecture**:
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 MY_FSD_Sem05_Project/
@@ -107,7 +107,7 @@ MY_FSD_Sem05_Project/
 
 ---
 
-## ⚡ Quick Start (Local Setup)
+## Quick Start (Local Setup)
 
 ### Prerequisites
 - Node.js (v18+)
@@ -140,7 +140,7 @@ This automatically boots:
 
 ---
 
-## 🌐 Production Cloud Deployment Guide
+## Production Cloud Deployment Guide
 
 ### A. Deploy Backend Microservices (Render / Railway)
 1. Push this repository to GitHub.
@@ -171,7 +171,7 @@ This automatically boots:
 
 ---
 
-## 📡 API Reference
+## API Reference
 
 ### User Service (`/api/users`)
 | Method | Endpoint | Description | Access |
